@@ -1,0 +1,146 @@
+/**
+ * アプリケーション全体で使用するエラーコード定義
+ * ガイドライン準拠: 21_error.md
+ */
+
+// 認証・認可エラー
+export const AUTH_ERRORS = {
+  UNAUTHORIZED: "UNAUTHORIZED",
+  FORBIDDEN: "FORBIDDEN",
+  INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
+  SESSION_EXPIRED: "SESSION_EXPIRED",
+} as const;
+
+// バリデーションエラー
+export const VALIDATION_ERRORS = {
+  INVALID_INPUT: "INVALID_INPUT",
+  MISSING_REQUIRED_FIELD: "MISSING_REQUIRED_FIELD",
+  INVALID_FORMAT: "INVALID_FORMAT",
+  OUT_OF_RANGE: "OUT_OF_RANGE",
+} as const;
+
+// リソースエラー
+export const RESOURCE_ERRORS = {
+  NOT_FOUND: "NOT_FOUND",
+  ALREADY_EXISTS: "ALREADY_EXISTS",
+  CONFLICT: "CONFLICT",
+  GONE: "GONE",
+} as const;
+
+// ビジネスロジックエラー
+export const BUSINESS_ERRORS = {
+  INSUFFICIENT_STOCK: "INSUFFICIENT_STOCK",
+  CART_EMPTY: "CART_EMPTY",
+  ORDER_ALREADY_PROCESSED: "ORDER_ALREADY_PROCESSED",
+  INVALID_ORDER_STATUS: "INVALID_ORDER_STATUS",
+  COMPARISON_LIMIT_EXCEEDED: "COMPARISON_LIMIT_EXCEEDED",
+  WISHLIST_ALREADY_EXISTS: "WISHLIST_ALREADY_EXISTS",
+  WISHLIST_LIMIT_EXCEEDED: "WISHLIST_LIMIT_EXCEEDED",
+  COUPON_EXPIRED: "COUPON_EXPIRED",
+  COUPON_INVALID: "COUPON_INVALID",
+  COUPON_USAGE_LIMIT_EXCEEDED: "COUPON_USAGE_LIMIT_EXCEEDED",
+  INSUFFICIENT_POINTS: "INSUFFICIENT_POINTS",
+} as const;
+
+// システムエラー
+export const SYSTEM_ERRORS = {
+  INTERNAL_ERROR: "INTERNAL_ERROR",
+  DATABASE_ERROR: "DATABASE_ERROR",
+  EXTERNAL_SERVICE_ERROR: "EXTERNAL_SERVICE_ERROR",
+  RATE_LIMIT_EXCEEDED: "RATE_LIMIT_EXCEEDED",
+} as const;
+
+// 全エラーコードの統合
+export const ERROR_CODES = {
+  ...AUTH_ERRORS,
+  ...VALIDATION_ERRORS,
+  ...RESOURCE_ERRORS,
+  ...BUSINESS_ERRORS,
+  ...SYSTEM_ERRORS,
+} as const;
+
+export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
+
+/**
+ * エラーコードに対応するHTTPステータスコードのマッピング
+ */
+export const ERROR_STATUS_MAP: Record<ErrorCode, number> = {
+  // 認証・認可 (401, 403)
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  INVALID_CREDENTIALS: 401,
+  SESSION_EXPIRED: 401,
+
+  // バリデーション (400)
+  INVALID_INPUT: 400,
+  MISSING_REQUIRED_FIELD: 400,
+  INVALID_FORMAT: 400,
+  OUT_OF_RANGE: 400,
+
+  // リソース (404, 409, 410)
+  NOT_FOUND: 404,
+  ALREADY_EXISTS: 409,
+  CONFLICT: 409,
+  GONE: 410,
+
+  // ビジネスロジック (400, 409)
+  INSUFFICIENT_STOCK: 400,
+  CART_EMPTY: 400,
+  ORDER_ALREADY_PROCESSED: 409,
+  INVALID_ORDER_STATUS: 400,
+  COMPARISON_LIMIT_EXCEEDED: 400,
+  WISHLIST_ALREADY_EXISTS: 409,
+  WISHLIST_LIMIT_EXCEEDED: 403,
+  COUPON_EXPIRED: 400,
+  COUPON_INVALID: 400,
+  COUPON_USAGE_LIMIT_EXCEEDED: 400,
+  INSUFFICIENT_POINTS: 400,
+
+  // システム (500, 503, 429)
+  INTERNAL_ERROR: 500,
+  DATABASE_ERROR: 500,
+  EXTERNAL_SERVICE_ERROR: 503,
+  RATE_LIMIT_EXCEEDED: 429,
+};
+
+/**
+ * エラーコードに対応するユーザー向けメッセージ
+ */
+export const ERROR_MESSAGES: Record<ErrorCode, string> = {
+  // 認証・認可
+  UNAUTHORIZED: "認証が必要です",
+  FORBIDDEN: "この操作を実行する権限がありません",
+  INVALID_CREDENTIALS: "認証情報が正しくありません",
+  SESSION_EXPIRED: "セッションの有効期限が切れました",
+
+  // バリデーション
+  INVALID_INPUT: "入力内容が正しくありません",
+  MISSING_REQUIRED_FIELD: "必須項目が入力されていません",
+  INVALID_FORMAT: "入力形式が正しくありません",
+  OUT_OF_RANGE: "入力値が範囲外です",
+
+  // リソース
+  NOT_FOUND: "リソースが見つかりません",
+  ALREADY_EXISTS: "既に存在します",
+  CONFLICT: "競合が発生しました",
+  GONE: "リソースは削除されました",
+
+  // ビジネスロジック
+  INSUFFICIENT_STOCK: "在庫が不足しています",
+  CART_EMPTY: "カートが空です",
+  ORDER_ALREADY_PROCESSED: "注文は既に処理されています",
+  INVALID_ORDER_STATUS: "注文ステータスが不正です",
+  COMPARISON_LIMIT_EXCEEDED: "比較リストは最大5つまでです",
+  WISHLIST_ALREADY_EXISTS: "既にウィッシュリストに追加されています",
+  WISHLIST_LIMIT_EXCEEDED: "ウィッシュリストの上限に達しました。プランをアップグレードしてください",
+  COUPON_EXPIRED: "クーポンの有効期限が切れています",
+  COUPON_INVALID: "クーポンが無効です",
+  COUPON_USAGE_LIMIT_EXCEEDED: "クーポンの使用回数上限に達しています",
+  INSUFFICIENT_POINTS: "ポイントが不足しています",
+
+  // システム
+  INTERNAL_ERROR: "内部エラーが発生しました",
+  DATABASE_ERROR: "データベースエラーが発生しました",
+  EXTERNAL_SERVICE_ERROR: "外部サービスとの通信に失敗しました",
+  RATE_LIMIT_EXCEEDED: "リクエスト制限に達しました。しばらく待ってから再試行してください",
+};
