@@ -1,0 +1,408 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== Authentication ====================
+
+model User {
+  id            String    @id @default(cuid())
+  username      String?   @unique
+  email         String    @unique
+  emailVerified DateTime?
+  password      String?
+  name          String?
+  image         String?
+  isAdmin       Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  accounts      Account[]
+  sessions      Session[]
+  orders        Order[]
+  reviews       Review[]
+  cart          CartItem[]
+  comparisons   ProductComparison[]
+  wishlist      WishlistItem[]
+  notifications Notification[]
+  couponUsages  CouponUsage[]
+  userPoint     UserPoint?
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ==================== Products ====================
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  price       Float
+  stock       Int      @default(0)
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  categories  ProductCategory[]
+  tags        ProductTag[]
+  reviews     Review[]
+  orderItems  OrderItem[]
+  cartItems   CartItem[]
+
+  @@index([createdAt])
+  @@map("products")
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  products ProductCategory[]
+
+  @@map("categories")
+}
+
+model ProductCategory {
+  productId  String
+  categoryId String
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, categoryId])
+  @@map("product_categories")
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  products ProductTag[]
+
+  @@map("tags")
+}
+
+model ProductTag {
+  productId String
+  tagId     String
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([productId, tagId])
+  @@map("product_tags")
+}
+
+// ==================== Cart ====================
+
+model CartItem {
+  id        String   @id @default(cuid())
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@map("cart_items")
+}
+
+// ==================== Orders ====================
+
+model Order {
+  id          String   @id @default(cuid())
+  status      String   @default("pending") // pending, processing, shipped, delivered, cancelled
+  totalAmount Float
+  discount    Float    @default(0) // クーポン割引額
+  pointsUsed  Int      @default(0) // 使用ポイント
+  pointsEarned Int     @default(0) // 獲得ポイント
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  couponId String?
+  coupon   Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
+
+  items             OrderItem[]
+  notification      OrderNotification?
+  couponUsages      CouponUsage[]
+  pointTransactions PointTransaction[]
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id       String @id @default(cuid())
+  quantity Int
+  price    Float
+
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("order_items")
+}
+
+// ==================== Reviews ====================
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int      // 1-5
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@map("reviews")
+}
+
+// ==================== Notifications ====================
+
+model OrderNotification {
+  id        String   @id @default(cuid())
+  type      String   // order_created, order_shipped, order_delivered
+  sent      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  orderId String @unique
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_notifications")
+}
+
+// ==================== Product Comparison ====================
+
+model ProductComparison {
+  id        String   @id @default(cuid())
+  name      String   // 比較リストの名前
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  items ComparisonItem[]
+
+  @@index([userId])
+  @@map("product_comparisons")
+}
+
+model ComparisonItem {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  comparisonId String
+  comparison   ProductComparison @relation(fields: [comparisonId], references: [id], onDelete: Cascade)
+
+  productId String
+
+  @@unique([comparisonId, productId])
+  @@map("comparison_items")
+}
+
+// ==================== Wishlist ====================
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  productId String
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@map("wishlist_items")
+}
+
+// ==================== Notifications ====================
+
+model Notification {
+  id        String   @id @default(cuid())
+  type      String   // order_created, order_shipped, order_delivered, price_drop, back_in_stock
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  orderId   String?
+  productId String?
+
+  @@index([userId])
+  @@index([userId, read])
+  @@map("notifications")
+}
+
+// ==================== Coupons ====================
+
+model Coupon {
+  id          String   @id @default(cuid())
+  code        String   @unique // クーポンコード
+  name        String   // クーポン名
+  description String?  // 説明
+  type        String   // fixed（固定額）, percentage（パーセント）, free_shipping（送料無料）
+  value       Float    // 割引額またはパーセント
+  minAmount   Float?   // 最低購入金額
+  maxDiscount Float?   // 最大割引額（パーセント型の場合）
+  usageLimit  Int?     // 使用回数制限（null=無制限）
+  usageCount  Int      @default(0) // 使用回数
+  startDate   DateTime // 有効開始日
+  endDate     DateTime // 有効終了日
+  isActive    Boolean  @default(true) // 有効/無効
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  usages CouponUsage[]
+  orders Order[]
+
+  @@index([code])
+  @@index([isActive, startDate, endDate])
+  @@map("coupons")
+}
+
+model CouponUsage {
+  id        String   @id @default(cuid())
+  discount  Float    // 実際の割引額
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  couponId String
+  coupon   Coupon @relation(fields: [couponId], references: [id], onDelete: Cascade)
+
+  // 1 注文につき最大 1 CouponUsage を強制（同一 order への重複適用を DB レベルで弾く）。
+  // nullable な列の unique は NULL を複数許容するため、注文未確定の usage 行（orderId=NULL）は共存可能。
+  orderId String? @unique
+  order   Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([couponId])
+  @@map("coupon_usages")
+}
+
+// ==================== Points & Rewards ====================
+
+model UserPoint {
+  id             String   @id @default(cuid())
+  totalPoints    Int      @default(0) // 累計ポイント
+  currentPoints  Int      @default(0) // 現在利用可能ポイント
+  membershipTier String   @default("bronze") // bronze, silver, gold, platinum
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Relations
+  transactions PointTransaction[]
+
+  @@index([membershipTier])
+  @@map("user_points")
+}
+
+model PointTransaction {
+  id          String   @id @default(cuid())
+  type        String   // earn（獲得）, redeem（使用）, expire（失効）, bonus（ボーナス）
+  amount      Int      // ポイント数（正=獲得、負=使用）
+  description String   // 説明
+  expiresAt   DateTime? // 有効期限
+  createdAt   DateTime @default(now())
+
+  userPointId String
+  userPoint   UserPoint @relation(fields: [userPointId], references: [id], onDelete: Cascade)
+
+  orderId String?
+  order   Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([userPointId])
+  @@index([createdAt])
+  @@map("point_transactions")
+}
+
+model MembershipTier {
+  id               String   @id @default(cuid())
+  name             String   @unique // bronze, silver, gold, platinum
+  minPoints        Int      // 必要累計ポイント
+  pointMultiplier  Float    @default(1.0) // ポイント倍率
+  benefits         String   // 特典説明（JSON）
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([minPoints])
+  @@map("membership_tiers")
+}
