@@ -7,6 +7,10 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/tests/setup.ts"],
+    environmentMatchGlobs: [
+      ["**/*-actions.test.ts", "node"],
+      ["**/*.integration.test.ts", "node"],
+    ],
     exclude: ["**/node_modules/**", "**/dist/**", "**/.next/**", "tests/e2e/**"],
   },
   resolve: {
