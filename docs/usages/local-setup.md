@@ -68,11 +68,39 @@ openssl rand -base64 32
 # マイグレーション適用 (初回 / スキーマ変更時)
 npm run db:migrate:dev
 
-# シードデータ投入 (クーポン・ポイント等)
+# シードデータ投入 (開発用ユーザー・商品・レビュー等)
 npm run db:seed
 ```
 
 状態を確認したいときは `npm run db:migrate:status`、リセットしたいときは `prisma/dev.db` を削除して `npm run db:migrate:dev` を再実行してください。
+
+### シードコマンド一覧
+
+| コマンド | 内容 |
+| --- | --- |
+| `npm run db:seed` | `NODE_ENV` で自動判定（`development` → dev、それ以外 → prod） |
+| `npm run db:seed:dev` | 開発用データを明示的に投入（ユーザー・商品・レビュー等） |
+| `npm run db:seed:prod` | 本番用マスタデータのみ投入（会員ランク・クーポン等） |
+| `prisma db seed` | `NODE_ENV` で自動判定（`package.json` の `prisma.seed` 経由） |
+
+> **安全装置**: `NODE_ENV=production` かつ dev モードの組み合わせは起動時にエラーで拒否されます。シードはすべて upsert / 存在チェックで冪等なため、複数回実行しても重複しません。
+
+### 開発用ログイン情報
+
+シード後すぐにブラウザで動作確認できます。
+
+| ユーザー | メールアドレス | パスワード | ロール | ポイント |
+| --- | --- | --- | --- | --- |
+| Alice Tanaka | `alice@example.com` | `password123` | 一般 | 1,500pt（シルバー） |
+| Bob Suzuki | `bob@example.com` | `password123` | 一般 | 350pt（ブロンズ） |
+
+#### 投入済みテストデータ
+
+- **商品**: 6点（エレクトロニクス×2、アパレル×2、本・雑誌×2）
+- **レビュー**: 各ユーザーが3件ずつ投稿済み
+- **注文**: Alice → 配達済み（¥40,800）、Bob → 発送済み（¥12,400）
+- **カート**: Alice → TypeScript本、Bob → ヘッドフォン
+- **ウィッシュリスト**: 各ユーザー2件登録済み
 
 ## 6. 開発サーバー起動
 

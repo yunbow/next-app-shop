@@ -50,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <SkipLink />
         <div className="flex min-h-screen">
           <Sidebar />
-          <main id="main-content" className="flex-1 p-4 md:p-6 pb-20 md:pb-6">{children}</main>
+          <main id="main-content" className="flex-1 px-4 md:px-6 pt-4 pb-20 md:pb-6">{children}</main>
           <MobileNav />
         </div>
       </>

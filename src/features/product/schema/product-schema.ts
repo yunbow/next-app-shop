@@ -26,7 +26,7 @@ export const CreateReviewSchema = z.object({
 export const CreateOrderSchema = z.object({
   items: z.array(
     z.object({
-      productId: z.string().cuid(),
+      productId: z.string().min(1),
       quantity: z.number().int().min(1).max(100),
     })
   ).min(1, "At least one item is required"),

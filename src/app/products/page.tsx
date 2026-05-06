@@ -24,7 +24,7 @@ export default async function ProductsPage() {
   });
 
   return (
-    <div className="container max-w-4xl py-6">
+    <div className="pb-6">
       <ProductsContent products={products} />
     </div>
   );

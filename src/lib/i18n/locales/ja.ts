@@ -6,6 +6,7 @@ export const ja = {
     register: "新規登録",
     email: "メールアドレス",
     password: "パスワード",
+    or: "または",
     getStarted: "無料で始める",
     learnMore: "詳しく見る",
     cancel: "キャンセル",
@@ -17,7 +18,9 @@ export const ja = {
     popular: "人気順",
   },
   nav: {
-    home: "ホーム",
+    home: "ダッシュボード",
+    shop: "ショップ",
+    cart: "カート",
     products: "商品",
     orders: "注文",
     customers: "顧客",
@@ -31,6 +34,8 @@ export const ja = {
     selectTheme: "テーマを選択",
     selectFontSize: "フォントサイズを選択",
     selectColorVision: "色覚サポートを選択",
+    showPassword: "パスワードを表示",
+    hidePassword: "パスワードを非表示",
   },
   settings: {
     title: "設定",

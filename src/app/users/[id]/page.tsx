@@ -30,7 +30,7 @@ export default async function UserProfilePage({
   const isOwnProfile = session.user.id === user.id;
 
   return (
-    <div className="container max-w-2xl py-8">
+    <div className="pb-8">
       <ProfileContent user={user} isOwnProfile={isOwnProfile} />
     </div>
   );

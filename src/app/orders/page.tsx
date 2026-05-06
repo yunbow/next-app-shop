@@ -15,7 +15,7 @@ export default async function OrdersPage() {
     where: { id: session.user.id },
     select: { isAdmin: true },
   });
-  if (!user?.isAdmin) redirect("/home");
+  if (!user?.isAdmin) redirect("/dashboard");
 
   const orders = await prisma.order.findMany({
     select: {
@@ -38,7 +38,7 @@ export default async function OrdersPage() {
   });
 
   return (
-    <div className="container max-w-4xl py-6">
+    <div className="pb-6">
       <OrdersContent orders={orders} />
     </div>
   );

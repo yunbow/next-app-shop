@@ -24,7 +24,7 @@ export default async function UserProfileEditPage({
   if (!user) notFound();
 
   return (
-    <div className="container max-w-2xl py-8">
+    <div className="pb-8">
       <BackLink href={`/users/${id}`} label="プロフィールに戻る" />
       <ProfileEditForm user={user} />
     </div>

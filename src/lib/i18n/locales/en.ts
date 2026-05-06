@@ -6,6 +6,7 @@ export const en = {
     register: "Sign Up",
     email: "Email",
     password: "Password",
+    or: "Or",
     getStarted: "Get Started for Free",
     learnMore: "Learn More",
     cancel: "Cancel",
@@ -17,7 +18,9 @@ export const en = {
     popular: "Popular",
   },
   nav: {
-    home: "Home",
+    home: "Dashboard",
+    shop: "Shop",
+    cart: "Cart",
     products: "Products",
     orders: "Orders",
     customers: "Customers",
@@ -31,6 +34,8 @@ export const en = {
     selectTheme: "Select theme",
     selectFontSize: "Select font size",
     selectColorVision: "Select color vision support",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
   },
   settings: {
     title: "Settings",

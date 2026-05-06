@@ -37,7 +37,7 @@ export default async function CustomersPage() {
   }));
 
   return (
-    <div className="container max-w-4xl py-6">
+    <div className="pb-6">
       <CustomersContent customers={customersWithTotal} />
     </div>
   );

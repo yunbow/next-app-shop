@@ -18,7 +18,7 @@ export default async function ProfileSettingsPage() {
   if (!user) redirect("/login");
 
   return (
-    <div className="container max-w-2xl py-8">
+    <div className="pb-8">
       <BackLink href="/settings" label="設定に戻る" />
       <Card>
         <CardHeader><CardTitle className="text-2xl">プロフィール編集</CardTitle></CardHeader>

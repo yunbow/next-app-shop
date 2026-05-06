@@ -3,30 +3,33 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
-  HomeIcon,
   PackageIcon,
   ShoppingCartIcon,
   UsersIcon,
   UserIcon,
   SettingsIcon,
 } from "./icons";
+import { Store, ShoppingBag } from "lucide-react";
 import { useTranslations } from "@/lib/i18n";
 
 type NavItem = {
-  labelKey: "home" | "products" | "orders" | "customers" | "profile" | "settings";
+  labelKey: "home" | "shop" | "cart" | "products" | "orders" | "customers" | "profile" | "settings";
   href: string;
   icon: React.ReactNode;
   authRequired?: boolean;
 };
 
 const getNavItems = (userId?: string): NavItem[] => [
-  { labelKey: "home", href: "/home", icon: <HomeIcon /> },
+  { labelKey: "home", href: "/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
+  { labelKey: "shop", href: "/shop", icon: <Store className="h-5 w-5" />, authRequired: true },
+  { labelKey: "cart", href: "/cart", icon: <ShoppingBag className="h-5 w-5" />, authRequired: true },
   { labelKey: "products", href: "/products", icon: <PackageIcon />, authRequired: true },
   { labelKey: "orders", href: "/orders", icon: <ShoppingCartIcon />, authRequired: true },
   { labelKey: "customers", href: "/customers", icon: <UsersIcon />, authRequired: true },
-  { labelKey: "profile", href: userId ? `/users/${userId}` : "/home", icon: <UserIcon />, authRequired: true },
+  { labelKey: "profile", href: userId ? `/users/${userId}` : "/dashboard", icon: <UserIcon />, authRequired: true },
   { labelKey: "settings", href: "/settings", icon: <SettingsIcon />, authRequired: true },
 ];
 

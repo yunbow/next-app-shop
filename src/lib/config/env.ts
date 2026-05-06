@@ -24,14 +24,20 @@ const EnvSchema = z
     SMTP_PORT: z.string().optional(),
     SMTP_USER: z.string().optional(),
     SMTP_PASSWORD: z.string().optional(),
-    SMTP_FROM_EMAIL: z.email().optional(),
+    SMTP_FROM_EMAIL: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.email().optional()
+    ),
     SMTP_FROM_NAME: z.string().optional(),
 
     STRIPE_SECRET_KEY: z.string().optional(),
     STRIPE_WEBHOOK_SECRET: z.string().optional(),
     NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string().optional(),
 
-    UPSTASH_REDIS_REST_URL: z.url().optional(),
+    UPSTASH_REDIS_REST_URL: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.url().optional()
+    ),
     UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
 
     NEXT_PUBLIC_APP_URL: z.url("NEXT_PUBLIC_APP_URL must be a valid URL"),
