@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/common/BrandLogo";
 import { useTranslations } from "@/lib/i18n/use-translations";
 import { useLocale } from "@/lib/i18n/use-locale";
 import { useTheme } from "next-themes";
@@ -27,9 +28,7 @@ export function LPHeader() {
   return (
     <header className="border-b">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link href="/" className="text-xl font-bold">
-          {t("common.appName")}
-        </Link>
+        <BrandLogo className="text-xl" />
 
         <div className="flex items-center gap-2">
           <DropdownMenu>

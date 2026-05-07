@@ -7,13 +7,14 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "next-app-shop application",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#0a0a0a",
+    background_color: "#fbf6f3",
+    theme_color: "#d94f38",
     icons: [
       {
-        src: "/icon",
-        sizes: "any",
-        type: "image/svg+xml",
+        src: "/brand/shop-icon.png",
+        sizes: "1254x1254",
+        type: "image/png",
+        purpose: "any maskable",
       },
     ],
   };

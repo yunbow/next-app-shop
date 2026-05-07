@@ -7,6 +7,7 @@ import { signOut, useSession } from "next-auth/react";
 import { ChevronLeft, ChevronRight, LayoutDashboard, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/common/BrandLogo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Dialog,
@@ -83,18 +84,23 @@ export function Sidebar() {
         aria-label="Sidebar navigation"
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b">
-          {!isCollapsed && (
-            <Link href="/dashboard" className="font-bold text-lg">
-              {t("common.appName")}
-            </Link>
+        <div
+          className={cn(
+            "flex items-center border-b",
+            isCollapsed ? "flex-col gap-2 p-2" : "justify-between p-4",
           )}
+        >
+          <BrandLogo
+            href="/dashboard"
+            compact={isCollapsed}
+            className={cn("text-lg", isCollapsed && "justify-center")}
+          />
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setIsCollapsed(!isCollapsed)}
             aria-label={isCollapsed ? t("sidebar.expand") : t("sidebar.collapse")}
-            className={cn(isCollapsed && "mx-auto")}
+            className={cn(isCollapsed && "h-7 w-7")}
           >
             {isCollapsed ? (
               <ChevronRight className="h-4 w-4" aria-hidden="true" />

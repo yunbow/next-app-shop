@@ -44,7 +44,10 @@ export const metadata: Metadata = {
   robots: process.env.VERCEL_ENV === "production"
     ? { index: true, follow: true }
     : { index: false, follow: false },
-  icons: { icon: "/icon", apple: "/apple-icon" },
+  icons: {
+    icon: [{ url: "/brand/shop-icon.png", type: "image/png", sizes: "1254x1254" }],
+    apple: [{ url: "/brand/shop-icon.png", type: "image/png", sizes: "1254x1254" }],
+  },
 };
 
 export const viewport: Viewport = {
