@@ -13,7 +13,11 @@ import {
   getCartItems,
   clearCart,
 } from "../services/cart.service";
-import { createOrder } from "@/features/product/server/order-actions";
+import {
+  createOrderFromCart,
+  CheckoutInsufficientStockError,
+  CheckoutProductNotFoundError,
+} from "../services/checkout.service";
 
 export async function addToCartAction(
   productId: string,
@@ -95,21 +99,23 @@ export async function checkoutAction(): Promise<ActionResult<{ orderId: string }
         return { success: false, error: "カートが空です" };
       }
 
-      const result = await createOrder({
-        items: cartItems.map((item) => ({
-          productId: item.productId,
-          quantity: item.quantity,
-        })),
-      });
-
-      if (!result.success) return result;
+      const order = await createOrderFromCart(
+        session.user.id,
+        cartItems.map((item) => ({ productId: item.productId, quantity: item.quantity }))
+      );
 
       await clearCart(session.user.id);
       revalidatePath("/cart");
       revalidatePath("/orders");
 
-      return { success: true, data: { orderId: result.data.id } };
+      return { success: true, data: { orderId: order.id } };
     } catch (error) {
+      if (error instanceof CheckoutInsufficientStockError) {
+        return { success: false, error: `商品の在庫が不足しています: ${error.productId}` };
+      }
+      if (error instanceof CheckoutProductNotFoundError) {
+        return { success: false, error: `商品が見つかりません: ${error.productId}` };
+      }
       logger.error({ err: error }, "Checkout failed");
       return { success: false, error: "注文の確定に失敗しました" };
     }

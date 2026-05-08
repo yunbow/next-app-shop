@@ -12,8 +12,10 @@ import {
   type AddToWishlistInput,
   type RemoveFromWishlistInput,
 } from "../schema/wishlist-schema";
-import { WISHLIST_LIMIT } from "@/features/subscription/config/plans";
-import type { SubscriptionPlan } from "@/features/subscription/types";
+import {
+  WISHLIST_LIMIT,
+  type SubscriptionPlan,
+} from "@/lib/subscription-plans";
 
 export async function addToWishlist(
   input: AddToWishlistInput

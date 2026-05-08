@@ -1,8 +1,10 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
-import { SUBSCRIPTION_POINT_MULTIPLIER } from "@/features/subscription/config/plans";
-import type { SubscriptionPlan } from "@/features/subscription/types";
+import {
+  SUBSCRIPTION_POINT_MULTIPLIER,
+  type SubscriptionPlan,
+} from "@/lib/subscription-plans";
 
 /**
  * ポイントサブシステムの内部ヘルパー群。

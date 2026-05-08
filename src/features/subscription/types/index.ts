@@ -1,4 +1,5 @@
-export type SubscriptionPlan = "free" | "basic" | "premium";
+import type { SubscriptionPlan } from "@/lib/subscription-plans";
+export type { SubscriptionPlan };
 export type SubscriptionStatus =
   | "active"
   | "canceled"

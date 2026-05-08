@@ -1,20 +1,13 @@
-import type { PlanConfig, SubscriptionPlan } from "../types";
+import type { PlanConfig } from "../types";
+import {
+  type SubscriptionPlan,
+  SUBSCRIPTION_POINT_MULTIPLIER,
+  WISHLIST_LIMIT,
+} from "@/lib/subscription-plans";
+
+export { SUBSCRIPTION_POINT_MULTIPLIER, WISHLIST_LIMIT };
 
 export const PLAN_ORDER: SubscriptionPlan[] = ["free", "basic", "premium"];
-
-/** サブスクリプションプランごとのポイント倍率（tier倍率と比較してmaxを使用） */
-export const SUBSCRIPTION_POINT_MULTIPLIER: Record<SubscriptionPlan, number> = {
-  free: 1.0,
-  basic: 2.0,
-  premium: 3.0,
-};
-
-/** サブスクリプションプランごとのウィッシュリスト上限件数 */
-export const WISHLIST_LIMIT: Record<SubscriptionPlan, number> = {
-  free: 10,
-  basic: 30,
-  premium: Number.MAX_SAFE_INTEGER,
-};
 
 export const PLANS: PlanConfig[] = [
   {

@@ -19,11 +19,30 @@ export default auth((req) => {
   const incoming = req.headers.get("x-request-id");
   const requestId = incoming && incoming.length > 0 ? incoming : crypto.randomUUID();
 
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const csp = [
+    `script-src 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' blob: data: https:",
+    "font-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "upgrade-insecure-requests",
+  ].join("; ");
+
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-request-id", requestId);
+  requestHeaders.set("x-nonce", nonce);
 
   const res = NextResponse.next({ request: { headers: requestHeaders } });
   res.headers.set("x-request-id", requestId);
+  res.headers.set("x-nonce", nonce);
+  res.headers.set("Content-Security-Policy", csp);
+  res.headers.set("X-Frame-Options", "DENY");
+  res.headers.set("X-Content-Type-Options", "nosniff");
+  res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   return res;
 });
 
