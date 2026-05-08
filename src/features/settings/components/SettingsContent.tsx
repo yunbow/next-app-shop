@@ -2,10 +2,28 @@
 
 import Link from "next/link";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Globe, Key, Clock, Shield } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Globe, Key, Clock, Shield, CreditCard } from "lucide-react";
 import { useTranslations } from "@/lib/i18n";
+import type { SubscriptionPlan } from "@/features/subscription/types";
 
-export function SettingsContent() {
+const PLAN_LABEL: Record<SubscriptionPlan, string> = {
+  free: "Free",
+  basic: "Basic",
+  premium: "Premium",
+};
+
+const PLAN_BADGE_VARIANT: Record<SubscriptionPlan, "outline" | "secondary" | "default"> = {
+  free: "outline",
+  basic: "secondary",
+  premium: "default",
+};
+
+interface SettingsContentProps {
+  currentPlan: SubscriptionPlan;
+}
+
+export function SettingsContent({ currentPlan }: SettingsContentProps) {
   const { t } = useTranslations();
 
   return (
@@ -13,6 +31,22 @@ export function SettingsContent() {
       <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
 
       <div className="space-y-4">
+        {/* Subscription Settings Link */}
+        <Link href="/settings/billing" className="block">
+          <Card className="hover:bg-accent transition-colors cursor-pointer">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <CreditCard className="h-5 w-5" />
+                サブスクリプション
+                <Badge variant={PLAN_BADGE_VARIANT[currentPlan]} className="ml-1 text-xs">
+                  {PLAN_LABEL[currentPlan]}
+                </Badge>
+              </CardTitle>
+              <CardDescription>現在のプランの確認・変更</CardDescription>
+            </CardHeader>
+          </Card>
+        </Link>
+
         {/* Appearance Settings Link */}
         <Link href="/settings/appearance" className="block">
           <Card className="hover:bg-accent transition-colors cursor-pointer">

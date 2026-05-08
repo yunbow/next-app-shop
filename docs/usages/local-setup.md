@@ -65,8 +65,11 @@ cp .env.example .env
 openssl rand -base64 48
 ```
 
-OAuth（Google / GitHub）・SMTP・Stripe は機能を使うときのみ設定してください。  
+OAuth（Google / GitHub）・SMTP は機能を使うときのみ設定してください。  
 各オプション機能のキーはすべてセットするか、すべて未設定にしてください（片欠けは起動時にエラーになります）。
+
+Stripe はローカルでは `.env.example` のモック値（`sk_test_123` 等）をそのまま使えます。  
+詳細は「[Stripe ローカル開発 (stripe-mock)](#stripe-ローカル開発-stripe-mock)」を参照してください。
 
 ---
 
@@ -88,12 +91,13 @@ docker compose ps
 
 ### 起動するサービス
 
-| サービス     | ポート          | 用途                                |
-| ------------ | --------------- | ----------------------------------- |
-| `db`         | `54338`         | PostgreSQL                          |
-| `minio`      | `9000`          | S3 互換 API（画像アップロード先）   |
-| `minio`      | `9001`          | MinIO Web コンソール                |
-| `minio-init` | —               | バケット `next-app-shop` を自動作成 |
+| サービス      | ポート          | 用途                                |
+| ------------- | --------------- | ----------------------------------- |
+| `db`          | `54338`         | PostgreSQL                          |
+| `minio`       | `9000`          | S3 互換 API（画像アップロード先）   |
+| `minio`       | `9001`          | MinIO Web コンソール                |
+| `minio-init`  | —               | バケット `next-app-shop` を自動作成 |
+| `stripe-mock` | `12111`         | Stripe API モック（決済開発用）     |
 
 MinIO Web コンソール（`http://localhost:9001`）には `minioadmin` / `minioadmin` でログインできます。
 
@@ -223,6 +227,56 @@ docker run --rm -p 3000:3000 \
 
 ---
 
+## Stripe ローカル開発 (stripe-mock)
+
+`docker compose up -d` で [stripe/stripe-mock](https://github.com/stripe/stripe-mock) が自動起動します。  
+`.env.example` のモック値（`sk_test_123` 等）をそのまま `.env` にコピーするだけで Stripe の API コールをローカルで完結させられます。
+
+### stripe-mock の仕組み
+
+| 項目                     | 内容                                                            |
+| ------------------------ | --------------------------------------------------------------- |
+| エンドポイント           | `http://localhost:12111`                                        |
+| API キー                 | `sk_test_` で始まる任意の文字列を受け付ける                     |
+| Price ID                 | 任意の文字列で Checkout Session を作成できる                    |
+| 対象                     | Stripe REST API の HTTP リクエスト／レスポンスをモック          |
+| 非対象                   | Webhook の送信（別途 Stripe CLI が必要）                        |
+
+`STRIPE_API_BASE_URL=http://localhost:12111` が設定されていると、アプリ内の Stripe クライアントが自動的に stripe-mock へ向きます。  
+本番デプロイ時はこの変数を **空欄** にするか削除してください。
+
+### Webhook のローカルテスト
+
+stripe-mock は Webhook を送信しません。Webhook ハンドラ（`/api/stripe/webhook`）をテストするには [Stripe CLI](https://stripe.com/docs/stripe-cli) を使います。
+
+```bash
+# 1. Stripe CLI インストール (初回のみ)
+#    macOS: brew install stripe/stripe-cli/stripe
+#    Windows: https://github.com/stripe/stripe-cli/releases
+
+# 2. Stripe アカウントへログイン
+stripe login
+
+# 3. Webhook イベントを dev server に転送
+stripe listen --forward-to http://localhost:3000/api/stripe/webhook
+# 表示された `whsec_...` を .env の STRIPE_WEBHOOK_SECRET に設定する
+
+# 4. テスト用イベントを手動送信
+stripe trigger checkout.session.completed
+stripe trigger customer.subscription.updated
+stripe trigger customer.subscription.deleted
+stripe trigger invoice.payment_failed
+```
+
+> **Note**: Stripe CLI を使う場合、`.env` の `STRIPE_WEBHOOK_SECRET` を `stripe listen` で表示された値（`whsec_...`）に更新してください。
+
+### ローカルでの決済フロー確認
+
+stripe-mock は Checkout Session の **作成** をモックしますが、実際のブラウザ決済画面（`stripe.com/pay/...` へのリダイレクト先）は存在しません。  
+エンドツーエンドの決済 UI を確認したい場合は、Stripe ダッシュボードのテストキー（`sk_test_...`）を使い、`STRIPE_API_BASE_URL` を空欄にして実際の Stripe テスト環境に接続してください。
+
+---
+
 ## トラブルシューティング
 
 | 症状 | 原因 | 対処 |
@@ -232,6 +286,8 @@ docker run --rm -p 3000:3000 \
 | `port is already allocated` | ホスト側ポートが競合 | `docker compose down` 後、競合プロセスを停止 |
 | マイグレーションが破綻 | dev 環境での典型的な状態破損 | 下記のリセット手順を実行 |
 | 画像アップロードが 503 | R2 環境変数が未設定 | `.env` の `R2_*` 変数をすべて設定し dev server を再起動 |
+| Stripe API が `ECONNREFUSED` | stripe-mock が未起動 | `docker compose up -d` を実行し `stripe-mock` が `Up (healthy)` になるまで待つ |
+| 決済後リダイレクト先が 404 | stripe-mock は決済画面を持たない | 正常な動作。Webhook のテストは `stripe listen` を使用 |
 | NextAuth 関連の 500 | `NEXTAUTH_SECRET` / `NEXTAUTH_URL` が未設定 | `.env` を確認して dev server を再起動 |
 | Vitest が E2E テストでエラー | Playwright の `test.describe` を Vitest が拾っている | `vitest.config.ts` の `exclude` に `tests/e2e/**` が含まれているか確認 |
 | Playwright が `webServer` でタイムアウト | dev server が起動しない | `npm run dev` 単体で起動できるか確認し、`http://localhost:3000` が開ける状態にしてから再実行 |

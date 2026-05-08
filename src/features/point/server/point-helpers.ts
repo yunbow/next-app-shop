@@ -1,6 +1,8 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { SUBSCRIPTION_POINT_MULTIPLIER } from "@/features/subscription/config/plans";
+import type { SubscriptionPlan } from "@/features/subscription/types";
 
 /**
  * ポイントサブシステムの内部ヘルパー群。
@@ -40,8 +42,18 @@ export async function earnPointsInTx(
   const tier = await tx.membershipTier.findUnique({
     where: { name: userPoint.membershipTier },
   });
-  const multiplier = tier?.pointMultiplier ?? 1.0;
-  const finalAmount = Math.floor(params.amount * multiplier);
+  const tierMultiplier = tier?.pointMultiplier ?? 1.0;
+
+  // サブスクリプションプランの倍率をtier倍率と比較し、高い方を採用する。
+  // これにより上位プランの保証倍率が機能しつつ、累計ポイントで自然に上がったtierも尊重される。
+  const subscription = await tx.subscription.findUnique({
+    where: { userId: params.userId },
+    select: { plan: true },
+  });
+  const subMultiplier = SUBSCRIPTION_POINT_MULTIPLIER[(subscription?.plan ?? "free") as SubscriptionPlan];
+  const finalMultiplier = Math.max(tierMultiplier, subMultiplier);
+
+  const finalAmount = Math.floor(params.amount * finalMultiplier);
 
   await tx.userPoint.update({
     where: { userId: params.userId },

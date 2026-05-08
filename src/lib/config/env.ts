@@ -33,6 +33,13 @@ const EnvSchema = z
     STRIPE_SECRET_KEY: z.string().optional(),
     STRIPE_WEBHOOK_SECRET: z.string().optional(),
     NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string().optional(),
+    STRIPE_PRICE_ID_BASIC: z.string().optional(),
+    STRIPE_PRICE_ID_PREMIUM: z.string().optional(),
+    // stripe-mock など代替エンドポイントを使う場合に設定 (例: http://localhost:12111)
+    STRIPE_API_BASE_URL: z.preprocess(
+      (v) => (v === "" ? undefined : v),
+      z.url().optional(),
+    ),
 
     UPSTASH_REDIS_REST_URL: z.preprocess(
       (v) => (v === "" ? undefined : v),

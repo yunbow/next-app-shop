@@ -51,6 +51,17 @@ services:
       "
     restart: "no"
 
+  stripe-mock:
+    image: stripe/stripe-mock:latest
+    restart: unless-stopped
+    ports:
+      - "12111:12111"  # HTTP API
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:12111/ 2>&1 | grep -q '\"error\"'"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   pgdata:
   miniodata:

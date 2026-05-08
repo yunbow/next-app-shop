@@ -35,6 +35,7 @@ model User {
   notifications Notification[]
   couponUsages  CouponUsage[]
   userPoint     UserPoint?
+  subscription  Subscription?
 
   @@map("users")
 }
@@ -405,4 +406,25 @@ model MembershipTier {
 
   @@index([minPoints])
   @@map("membership_tiers")
+}
+
+// ==================== Subscription ====================
+
+model Subscription {
+  id                   String    @id @default(cuid())
+  plan                 String    @default("free") // free, basic, premium
+  status               String    @default("active") // active, canceled, past_due, incomplete, trialing
+  stripeCustomerId     String?   @unique
+  stripeSubscriptionId String?   @unique
+  stripePriceId        String?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean   @default(false)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([stripeCustomerId])
+  @@map("subscriptions")
 }

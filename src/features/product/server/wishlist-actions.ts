@@ -12,6 +12,8 @@ import {
   type AddToWishlistInput,
   type RemoveFromWishlistInput,
 } from "../schema/wishlist-schema";
+import { WISHLIST_LIMIT } from "@/features/subscription/config/plans";
+import type { SubscriptionPlan } from "@/features/subscription/types";
 
 export async function addToWishlist(
   input: AddToWishlistInput
@@ -36,6 +38,25 @@ export async function addToWishlist(
     }
 
     const validated = AddToWishlistSchema.parse(input);
+
+    // プラン別ウィッシュリスト上限チェック
+    const subscription = await prisma.subscription.findUnique({
+      where: { userId: session.user.id },
+      select: { plan: true },
+    });
+    const plan = (subscription?.plan ?? "free") as SubscriptionPlan;
+    const limit = WISHLIST_LIMIT[plan];
+    const currentCount = await prisma.wishlistItem.count({
+      where: { userId: session.user.id },
+    });
+    if (currentCount >= limit) {
+      const limitLabel = limit === Number.MAX_SAFE_INTEGER ? "無制限" : `${limit}件`;
+      return {
+        success: false,
+        error: `ウィッシュリストの上限（${limitLabel}）に達しました。プランをアップグレードしてください`,
+        code: ERROR_CODES.WISHLIST_LIMIT_EXCEEDED,
+      };
+    }
 
     // 既存チェック
     const existing = await prisma.wishlistItem.findUnique({
