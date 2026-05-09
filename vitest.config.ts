@@ -2,16 +2,43 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import path from "path";
 
+const sharedExclude = [
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/.next/**",
+  "tests/e2e/**",
+];
+
+const nodeIncludes = [
+  "**/*-actions.test.{ts,tsx}",
+  "**/*.integration.test.{ts,tsx}",
+];
+
 export default defineConfig({
   plugins: [react()],
   test: {
-    environment: "jsdom",
     setupFiles: ["./src/tests/setup.ts"],
-    environmentMatchGlobs: [
-      ["**/*-actions.test.ts", "node"],
-      ["**/*.integration.test.ts", "node"],
+    exclude: sharedExclude,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          include: nodeIncludes,
+          exclude: sharedExclude,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "jsdom",
+          environment: "jsdom",
+          include: ["**/*.test.{ts,tsx}"],
+          exclude: [...sharedExclude, ...nodeIncludes],
+        },
+      },
     ],
-    exclude: ["**/node_modules/**", "**/dist/**", "**/.next/**", "tests/e2e/**"],
   },
   resolve: {
     alias: {

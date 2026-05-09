@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -59,12 +60,13 @@ export function ProductDetail({ product }: { product: Product }) {
       </Link>
 
       <div className="grid md:grid-cols-2 gap-8">
-        <div className="aspect-video md:aspect-square bg-muted rounded-lg flex items-center justify-center text-muted-foreground overflow-hidden">
+        <div className="aspect-video md:aspect-square bg-muted rounded-lg relative overflow-hidden flex items-center justify-center text-muted-foreground">
           {product.imageUrl ? (
-            <img
+            <Image
               src={product.imageUrl}
               alt={product.name}
-              className="w-full h-full object-cover"
+              fill
+              className="object-cover"
             />
           ) : (
             "画像なし"

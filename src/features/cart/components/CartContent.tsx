@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -100,9 +101,11 @@ export function CartContent({ cartItems: initialItems }: { cartItems: CartItem[]
             <div key={item.id} className="flex gap-4 border rounded-lg p-4">
               <div className="w-20 h-20 bg-muted rounded flex-shrink-0 flex items-center justify-center text-xs text-muted-foreground overflow-hidden">
                 {item.product.imageUrl ? (
-                  <img
+                  <Image
                     src={item.product.imageUrl}
                     alt={item.product.name}
+                    width={80}
+                    height={80}
                     className="w-full h-full object-cover"
                   />
                 ) : (

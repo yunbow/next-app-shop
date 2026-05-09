@@ -11,7 +11,7 @@ export async function GET() {
 
     const items = await getCartItems(session.user.id);
     return NextResponse.json(items);
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: "カートの取得に失敗しました" },
       { status: 500 },
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     const { productId, quantity } = await request.json();
     const item = await addToCart(session.user.id, productId, quantity);
     return NextResponse.json(item);
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: "カートへの追加に失敗しました" },
       { status: 500 },

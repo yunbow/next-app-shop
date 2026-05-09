@@ -14,7 +14,13 @@ export default function manifest(): MetadataRoute.Manifest {
         src: "/brand/shop-icon.png",
         sizes: "1254x1254",
         type: "image/png",
-        purpose: "any maskable",
+        purpose: "any",
+      },
+      {
+        src: "/brand/shop-icon.png",
+        sizes: "1254x1254",
+        type: "image/png",
+        purpose: "maskable",
       },
     ],
   };

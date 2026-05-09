@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -123,12 +124,13 @@ export function ShopContent({
               className="border rounded-lg overflow-hidden flex flex-col bg-card"
             >
               <Link href={`/shop/${product.id}`} className="block">
-                <div className="aspect-video bg-muted flex items-center justify-center text-muted-foreground text-sm">
+                <div className="aspect-video bg-muted relative overflow-hidden flex items-center justify-center text-muted-foreground text-sm">
                   {product.imageUrl ? (
-                    <img
+                    <Image
                       src={product.imageUrl}
                       alt={product.name}
-                      className="w-full h-full object-cover"
+                      fill
+                      className="object-cover"
                     />
                   ) : (
                     "画像なし"

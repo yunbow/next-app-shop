@@ -302,7 +302,7 @@ export async function validateCoupon(
 /**
  * クーポン一覧を取得（管理者のみ）
  */
-export async function getAllCoupons(): Promise<ActionResult<any>> {
+export async function getAllCoupons() {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -351,7 +351,7 @@ export async function getAllCoupons(): Promise<ActionResult<any>> {
 /**
  * ユーザーのクーポン使用履歴を取得
  */
-export async function getUserCouponUsages(): Promise<ActionResult<any>> {
+export async function getUserCouponUsages() {
   try {
     const session = await auth();
     if (!session?.user?.id) {

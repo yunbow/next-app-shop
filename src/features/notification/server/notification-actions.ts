@@ -106,7 +106,7 @@ export async function markAllNotificationsRead(): Promise<ActionResult> {
   }
 }
 
-export async function getUserNotifications(limit: number = 20): Promise<ActionResult<any>> {
+export async function getUserNotifications(limit: number = 20) {
   try {
     const session = await auth();
     if (!session?.user?.id) {

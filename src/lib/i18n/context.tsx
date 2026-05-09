@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState } from "react";
 import type { Locale } from "./types";
 import { defaultLocale } from "./types";
 import { translations } from "./locales";
@@ -14,18 +14,14 @@ type LocaleContextType = {
 const LocaleContext = createContext<LocaleContextType | undefined>(undefined);
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(defaultLocale);
-
-  useEffect(() => {
+  const [locale, setLocaleState] = useState<Locale>(() => {
+    if (typeof document === "undefined") return defaultLocale;
     const savedLocale = document.cookie
       .split("; ")
       .find((row) => row.startsWith("locale="))
       ?.split("=")[1] as Locale | undefined;
-
-    if (savedLocale) {
-      setLocaleState(savedLocale);
-    }
-  }, []);
+    return savedLocale ?? defaultLocale;
+  });
 
   const setLocale = (newLocale: Locale) => {
     setLocaleState(newLocale);

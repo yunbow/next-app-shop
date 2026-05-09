@@ -1,5 +1,11 @@
 import { prisma } from "@/lib/prisma";
 
+type CartItem = {
+  productId: string;
+  quantity: number;
+  product: { price: number };
+};
+
 export async function getOrders(userId: string) {
   return prisma.order.findMany({
     where: { userId },
@@ -44,7 +50,7 @@ export async function getOrderById(id: string, userId: string) {
   });
 }
 
-export async function createOrder(userId: string, cartItems: any[]) {
+export async function createOrder(userId: string, cartItems: CartItem[]) {
   const totalAmount = cartItems.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
     0,

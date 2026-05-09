@@ -23,7 +23,7 @@ import {
 /**
  * ユーザーのポイント情報を取得
  */
-export async function getUserPoints(): Promise<ActionResult<any>> {
+export async function getUserPoints() {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -274,7 +274,7 @@ export async function grantBonusPoints(
  */
 export async function getPointTransactions(
   limit: number = 50
-): Promise<ActionResult<any>> {
+) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -318,7 +318,7 @@ export async function getPointTransactions(
 /**
  * 会員ランク一覧を取得
  */
-export async function getMembershipTiers(): Promise<ActionResult<any>> {
+export async function getMembershipTiers() {
   try {
     // Rate Limiting
     const rateLimitResult = await checkRateLimit(

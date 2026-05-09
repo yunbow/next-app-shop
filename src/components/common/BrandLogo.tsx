@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useTranslations } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -20,13 +21,13 @@ export function BrandLogo({ href = "/", compact = false, className }: BrandLogoP
       className={cn("inline-flex items-center gap-2 font-bold", className)}
       aria-label={label}
     >
-      <img
+      <Image
         src="/brand/shop-icon.png"
         alt=""
         width={32}
         height={32}
         className="h-8 w-8 rounded-md object-cover"
-        aria-hidden="true"
+        aria-hidden={true}
       />
       {!compact && <span>{label}</span>}
     </Link>

@@ -1,8 +1,8 @@
 "use server";
 
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
-import type { ActionResult } from "@/lib/types/action-result";
 import { ERROR_CODES } from "@/lib/types/error-codes";
 import { checkRateLimit, RATE_LIMIT_PRESETS } from "@/lib/rate-limit";
 import {
@@ -12,7 +12,7 @@ import {
 
 export async function searchProducts(
   input: ProductFilterInput
-): Promise<ActionResult<any>> {
+) {
   try {
     // Rate Limiting (IP-based would be better, using generic key for now)
     const rateLimitResult = await checkRateLimit(
@@ -29,7 +29,7 @@ export async function searchProducts(
 
     const validated = ProductFilterSchema.parse(input);
 
-    const where: any = {};
+    const where: Prisma.ProductWhereInput = {};
 
     // テキスト検索
     if (validated.query) {
@@ -79,7 +79,7 @@ export async function searchProducts(
     }
 
     // ソート順
-    let orderBy: any = { createdAt: "desc" };
+    let orderBy: Prisma.ProductOrderByWithRelationInput = { createdAt: "desc" };
     switch (validated.sortBy) {
       case "oldest":
         orderBy = { createdAt: "asc" };
@@ -110,7 +110,7 @@ export async function searchProducts(
     });
 
     // 平均評価を計算してフィルター
-    let filteredProducts = products.map((product: any) => {
+    let filteredProducts = products.map((product) => {
       const averageRating =
         product.reviews.length > 0
           ? product.reviews.reduce((sum: number, r: { rating: number }) => sum + r.rating, 0) /
@@ -127,15 +127,15 @@ export async function searchProducts(
     // 評価フィルター
     if (validated.minRating) {
       filteredProducts = filteredProducts.filter(
-        (p: any) => p.averageRating >= validated.minRating!
+        (p) => p.averageRating >= validated.minRating!
       );
     }
 
     // 評価順ソート
     if (validated.sortBy === "rating") {
-      filteredProducts.sort((a: any, b: any) => b.averageRating - a.averageRating);
+      filteredProducts.sort((a, b) => b.averageRating - a.averageRating);
     } else if (validated.sortBy === "popular") {
-      filteredProducts.sort((a: any, b: any) => b.reviewCount - a.reviewCount);
+      filteredProducts.sort((a, b) => b.reviewCount - a.reviewCount);
     }
 
     logger.info({ filters: validated }, "Products searched");

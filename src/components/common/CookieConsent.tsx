@@ -1,19 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/lib/i18n/use-translations";
 
 export function CookieConsent() {
   const { t } = useTranslations();
-  const [showConsent, setShowConsent] = useState(false);
-
-  useEffect(() => {
-    const consent = localStorage.getItem("cookie-consent");
-    if (!consent) {
-      setShowConsent(true);
-    }
-  }, []);
+  const [showConsent, setShowConsent] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return !localStorage.getItem("cookie-consent");
+  });
 
   const acceptCookies = () => {
     localStorage.setItem("cookie-consent", "accepted");

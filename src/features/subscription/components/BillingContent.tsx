@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { BackLink } from "@/components/common/BackLink";
 import { Check, X, CreditCard, ExternalLink, Zap } from "lucide-react";
 import { toast } from "sonner";
-import { PLANS, isPlanHigher, WISHLIST_LIMIT, SUBSCRIPTION_POINT_MULTIPLIER } from "../config/plans";
+import { PLANS, isPlanHigher } from "../config/plans";
 import type { SubscriptionData, SubscriptionPlan } from "../types";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";

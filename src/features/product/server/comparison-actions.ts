@@ -315,7 +315,7 @@ export async function removeFromComparison(
 /**
  * ユーザーの比較リスト一覧を取得
  */
-export async function getUserComparisons(): Promise<ActionResult<any>> {
+export async function getUserComparisons() {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -360,7 +360,7 @@ export async function getUserComparisons(): Promise<ActionResult<any>> {
 /**
  * 比較リストの詳細を取得（商品情報含む）
  */
-export async function getComparisonDetails(id: string): Promise<ActionResult<any>> {
+export async function getComparisonDetails(id: string) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -418,7 +418,7 @@ export async function getComparisonDetails(id: string): Promise<ActionResult<any
     });
 
     // 平均評価を計算
-    const productsWithRating = products.map((product: any) => ({
+    const productsWithRating = products.map((product) => ({
       ...product,
       averageRating:
         product.reviews.length > 0

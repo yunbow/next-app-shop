@@ -132,7 +132,7 @@ export async function removeFromWishlist(
   }
 }
 
-export async function getUserWishlist(): Promise<ActionResult<any>> {
+export async function getUserWishlist() {
   try {
     const session = await auth();
     if (!session?.user?.id) {
